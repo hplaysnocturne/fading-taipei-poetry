@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>你記得地圖上的一切都要變淡的｜陳育律</title>
+  <meta name="description" content="陳育律第三本詩集《你記得地圖上的一切都要變淡的》互動式臺北街道地圖。以臺北市的街道巷弄為經，雨水月色為緯，編織出七十五首漸次斑駁的記憶。" />
+  <meta property="og:title" content="你記得地圖上的一切都要變淡的｜陳育律" />
+  <meta property="og:description" content="以臺北市的 75 條街道巷弄為經，雨水月色為緯，編織出七十五首漸次斑駁的記憶。" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#090a0c" />
+  <link rel="icon" href="favicon.ico?v=14" sizes="16x16 32x32 48x48" />
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png?v=14" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=14" />
+  <link rel="icon" type="image/svg+xml" sizes="any" href="assets/favicon.svg?v=14" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=14" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Noto Serif TC & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400&family=Noto+Serif+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            night: {
+              950: '#08090b',
+              900: '#101215',
+              800: '#191c20',
+              700: '#25292e',
+            },
+            amber: {
+              brass: '#9da5a8',
+              glow: '#cbd2d6',
+              dim: '#5c6266',
+            },
+            parchment: {
+              light: '#e6e5e1',
+              DEFAULT: '#d4d3cf',
+              aged: '#a8a7a2',
+              dark: '#6e6d68'
+            },
+            celadon: {
+              DEFAULT: '#8bb09f',
+              glow: '#a3c9b8'
+            }
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', '"Songti TC"', '"PMingLiU"', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-primary: #090a0c;
+      --map-sepia: 0.14;
+      --map-contrast: 1.12;
+      --map-brightness: 0.84;
+      --map-saturate: 0.12;
+      --map-invert: 0.06;
+      --map-hue: -12deg;
+      --map-alpha: 0.72;
+      --paper-opacity: 0.56;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #090a0c;
+      color: #d4d3cf;
+      font-family: 'Noto Serif TC', 'Songti TC', serif;
+      user-select: none;
+    }
+
+    /* Streaming Time & Wet Ash-Grey Riverbed Backdrop */
+    .time-stream-backdrop {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 85% 75% at 50% 50%, rgba(24, 27, 31, 0.58) 0%, rgba(8, 9, 11, 0.98) 100%),
+        linear-gradient(135deg, #08090b 0%, #121519 42%, #171a1f 68%, #08090b 100%);
+      z-index: 0;
+    }
+
+    /* Map Filter: Desaturated Ash-Grey Wet Paper Floating in Time Stream */
+    #mapCanvas {
+      opacity: var(--map-alpha);
+      filter: invert(var(--map-invert)) sepia(var(--map-sepia)) contrast(var(--map-contrast)) brightness(var(--map-brightness)) saturate(var(--map-saturate)) hue-rotate(var(--map-hue));
+      -webkit-mask-image: radial-gradient(ellipse 74% 70% at 50% 50%, rgba(0,0,0,1) 52%, rgba(0,0,0,0.85) 72%, rgba(0,0,0,0.15) 94%, rgba(0,0,0,0) 100%);
+      mask-image: radial-gradient(ellipse 74% 70% at 50% 50%, rgba(0,0,0,1) 52%, rgba(0,0,0,0.85) 72%, rgba(0,0,0,0.15) 94%, rgba(0,0,0,0) 100%);
+      transition: filter 0.45s ease, opacity 0.45s ease;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Authentic Wet Grey Paper Texture & Water Stain Overlay */
+    .paper-texture-overlay {
+      pointer-events: none;
+      opacity: var(--paper-opacity);
+      mix-blend-mode: soft-light;
+      background-color: #9c9b96;
+      background-image:
+        radial-gradient(ellipse at 32% 38%, rgba(160, 172, 178, 0.22) 0%, transparent 58%),
+        radial-gradient(ellipse at 70% 65%, rgba(139, 176, 159, 0.16) 0%, transparent 55%),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperFiber'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.038' numOctaves='5' result='noise'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23d4d3cf' surfaceScale='1.5'%3E%3CfeDistantLight azimuth='45' elevation='60'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperFiber)' opacity='0.48'/%3E%3C/svg%3E");
+    }
+
+    /* Folded Map Creases */
+    .map-fold-creases {
+      pointer-events: none;
+      background-image:
+        linear-gradient(90deg, transparent 24.85%, rgba(6, 7, 9, 0.22) 25%, rgba(215, 220, 224, 0.10) 25.12%, transparent 25.3%, transparent 49.85%, rgba(6, 7, 9, 0.26) 50%, rgba(215, 220, 224, 0.12) 50.12%, transparent 50.3%, transparent 74.85%, rgba(6, 7, 9, 0.22) 75%, rgba(215, 220, 224, 0.10) 75.12%, transparent 75.3%),
+        linear-gradient(180deg, transparent 32.85%, rgba(6, 7, 9, 0.22) 33%, rgba(215, 220, 224, 0.10) 33.15%, transparent 33.4%, transparent 66.45%, rgba(6, 7, 9, 0.24) 66.6%, rgba(215, 220, 224, 0.10) 66.75%, transparent 67.0%);
+      opacity: 0.55;
+    }
+
+    .patina-overlay {
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 50% 50%, transparent 42%, rgba(6, 7, 9, 0.90) 100%),
+        radial-gradient(ellipse at 18% 82%, rgba(120, 132, 138, 0.14) 0%, transparent 52%),
+        radial-gradient(ellipse at 84% 18%, rgba(139, 176, 159, 0.11) 0%, transparent 55%);
+    }
+
+    .film-grain {
+      pointer-events: none;
+      opacity: 0.09;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(16, 18, 21, 0.7);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(157, 165, 168, 0.35);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(157, 165, 168, 0.6);
+    }
+
+    .weathered-card {
+      background: linear-gradient(155deg, rgba(20, 22, 26, 0.92) 0%, rgba(11, 13, 16, 0.96) 100%);
+      border: 1px solid rgba(157, 165, 168, 0.26);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 0 35px rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(12px);
+    }
+
+    /* Central Poetic Ink Vignette (畫面中央水墨黑暈與白色直排詩句) */
+    #centralInkStage {
+      pointer-events: none;
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #centralInkStage.active {
+      opacity: 1;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .ink-vignette-backdrop {
+      background:
+        radial-gradient(ellipse 46% 50% at 50% 50%, rgba(4, 5, 6, 0.95) 0%, rgba(8, 9, 11, 0.86) 38%, rgba(10, 12, 15, 0.42) 68%, rgba(10, 12, 15, 0) 100%);
+    }
+
+    .vertical-ink-poem {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.32em;
+      line-height: 2.65;
+      color: rgba(246, 246, 244, 0.96);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95), 0 0 32px rgba(0, 0, 0, 0.85);
+      filter: blur(5px);
+      transform: translateY(10px);
+      opacity: 0;
+      transition: opacity 0.95s ease 0.12s, filter 0.95s ease 0.12s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+    }
+    #centralInkStage.active .vertical-ink-poem {
+      filter: blur(0px);
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .vertical-ink-meta {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.28em;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.95s ease 0.25s, transform 0.95s ease 0.25s;
+    }
+    #centralInkStage.active .vertical-ink-meta {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+  </style>
+  <link rel="stylesheet" href="assets/rubbing.css?v=13">
+  <link rel="stylesheet" href="assets/browser-handoff.css?v=15">
+</head>
+<body class="relative w-full h-full overflow-hidden select-none">
+
+  <div class="time-stream-backdrop"></div>
+
+  <div id="map" class="absolute inset-0 w-full h-full z-0 overflow-hidden cursor-grab active:cursor-grabbing">
+    <canvas id="mapCanvas" class="w-full h-full"></canvas>
+    <canvas id="vectorOverlayCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+    <div id="markersLayer" class="absolute inset-0 w-full h-full pointer-events-none overflow-hidden"></div>
+    <div class="absolute bottom-2 left-4 z-20 pointer-events-none text-[10px] font-mono tracking-widest text-parchment/30">
+      Taipei 75 Streets Atlas · 陳育律《你記得地圖上的一切都要變淡的》
+    </div>
+  </div>
+
+  <canvas id="rainCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+  <div id="paperTextureLayer" class="paper-texture-overlay absolute inset-0 w-full h-full z-10"></div>
+  <div id="foldCreasesLayer" class="map-fold-creases absolute inset-0 w-full h-full z-10"></div>
+  <div class="patina-overlay absolute inset-0 w-full h-full z-10"></div>
+  <div id="grainLayer" class="film-grain absolute inset-0 w-full h-full z-10"></div>
+
+  <!-- 左下角：模式入口與橫向地圖控制；右上角：書本與選中路名 -->
+  <div class="map-dock">
+    <div class="experience-buttons">
+      <button id="rubbingModeButton" type="button" onclick="startRubbingMode(event)" title="擦出毛邊：隨機遇見一首詩" aria-label="擦出毛邊：隨機遇見一首詩" aria-haspopup="dialog" class="rubbing-entry pointer-events-auto">
+        <svg viewBox="0 0 36 42" fill="none" aria-hidden="true">
+          <path d="M4 11L14 2H32V23L25 29V37L19 41H6L4 38Z" fill="#78ab8e" opacity=".82" stroke="#b3cfb9" stroke-width=".7"/>
+          <path d="M11 12L18 24M15 10L22 26M17 21L24 34" stroke="#f0efdc" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="3 2 1 2"/>
+          <path d="M22 6L26 12M8 25L12 32M21 30L26 37" stroke="#edf1d9" stroke-width=".65" stroke-linecap="round"/>
+        </svg>
+        <span>擦出毛邊</span>
+      </button>
+    </div>
+      <div
+        id="mapControlsMenu"
+        role="toolbar"
+        aria-label="地圖視角調整"
+        aria-orientation="horizontal"
+        class="map-controls pointer-events-auto p-1.5 rounded-sm flex flex-row flex-nowrap items-center gap-1"
+      >
+        <button onclick="toggle3DPitch()" id="btn3DToggle" title="切換 2D 俯瞰 / 3D 傾角視角" class="px-2 py-1 rounded-sm text-[11px] tracking-wider bg-white/10 text-parchment hover:bg-white/20 transition font-mono whitespace-nowrap">
+          <span id="pitchStatusText">3D 38°</span>
+        </button>
+
+        <button onclick="rotateMapBy(-30)" title="逆時針旋轉地圖" class="p-1.5 rounded-sm text-parchment/75 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <button onclick="toggleAutoOrbit()" id="btnOrbit" title="360° 緩慢環景漫遊" class="p-1.5 rounded-sm text-parchment/75 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="orbit" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <button onclick="rotateMapBy(30)" title="順時針旋轉地圖" class="p-1.5 rounded-sm text-parchment/75 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <div class="w-px h-3.5 bg-white/15 mx-0.5"></div>
+
+        <button onclick="zoomMapBy(1)" title="放大地圖" class="p-1.5 rounded-sm text-parchment/75 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <button onclick="zoomMapBy(-1)" title="縮小地圖" class="p-1.5 rounded-sm text-parchment/75 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+        </button>
+
+        <button onclick="resetTaipeiOverview()" title="回到臺北全景" class="p-1.5 rounded-sm text-parchment/75 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+  </div>
+
+  <div class="book-corner">
+      <button id="bookCoverButton"
+        onclick="openBookModal('poems')"
+        title="點擊翻閱《你記得地圖上的一切都要變淡的》75 首詩與書籍介紹"
+        class="book-cover-button w-[86px] h-[116px] sm:w-[96px] sm:h-[129px] group"
+      >
+        <!-- 使用提供的原始立體書圖 -->
+        <img src="assets/book-cover.png" width="1526" height="2048" alt="《你記得地圖上的一切都要變淡的》立體書封" class="book-cover-image" draggable="false" decoding="async">
+      </button>
+  </div>
+
+      <svg id="roadRainThread" class="road-thread" fill="none" aria-hidden="true" focusable="false" hidden>
+        <defs>
+          <linearGradient id="roadThreadGradient" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#0e1013" stop-opacity=".85"/>
+            <stop offset=".48" stop-color="#3e5148"/>
+            <stop offset="1" stop-color="#6e917d"/>
+          </linearGradient>
+          <linearGradient id="roadThreadGlowGradient" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#a9c1ae" stop-opacity="0"/>
+            <stop offset=".4" stop-color="#a9c1ae" stop-opacity=".03"/>
+            <stop offset="1" stop-color="#a9c1ae" stop-opacity=".25"/>
+          </linearGradient>
+          <filter id="roadThreadGlow" x="-30%" y="-60%" width="160%" height="220%">
+            <feGaussianBlur stdDeviation="1.5"/>
+          </filter>
+        </defs>
+        <path id="roadThreadHalo" stroke="url(#roadThreadGlowGradient)" stroke-width="4" stroke-linecap="round" filter="url(#roadThreadGlow)"/>
+        <path id="roadThreadLine" stroke="url(#roadThreadGradient)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+
+      <button id="roadRainButton" type="button" onclick="openSelectedStreetPoem(event)" title="先選取一條街道" aria-label="路上落雨：先選取一條街道" aria-disabled="true" aria-hidden="true" hidden disabled class="rain-entry pointer-events-auto">
+        <svg class="rain-yarn" viewBox="0 0 56 56" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="rainCloudInk" cx=".48" cy=".45" r=".65">
+              <stop stop-color="#789c83" stop-opacity=".27"/>
+              <stop offset=".6" stop-color="#3e5c49" stop-opacity=".17"/>
+              <stop offset="1" stop-color="#2b4234" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="rainYarnInkBlur" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="1.4"/></filter>
+          </defs>
+          <g fill="url(#rainCloudInk)" filter="url(#rainYarnInkBlur)">
+            <path d="M4 29C1 24 7 18 14 22C11 11 23 8 29 17C35 8 46 14 44 23C54 19 59 30 48 34C45 43 33 36 28 39C20 43 18 35 12 37C5 39 1 34 4 29Z"/>
+          </g>
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <!-- The open scribble starts at the exact projected road-thread port. -->
+            <path d="M8 34C11 40 18 34 15 29S7 27 11 22C16 17 23 25 18 28S14 18 21 14C28 9 35 15 31 22S23 22 28 17C35 11 45 17 42 25S34 29 38 23C44 17 54 24 49 30S38 32 35 35C29 42 19 35 24 30S37 31 31 36" stroke="#6e917d" stroke-width="1.4"/>
+            <path d="M4 28C10 33 18 16 14 18S12 30 22 25C31 20 19 10 23 12S28 29 36 23C44 17 37 14 39 16S40 32 48 27C53 23 51 31 44 33S34 28 30 34C25 41 17 31 12 35" stroke="#253a2e" stroke-width="1.8" stroke-opacity=".8"/>
+            <path d="M5 28C11 32 18 17 14 19S13 30 23 25C31 21 19 11 23 13S29 29 36 23C43 18 38 15 39 17S40 32 48 27C52 24 51 31 44 33S34 29 30 34C25 40 17 31 12 35" stroke="#8ba38e" stroke-width=".75" stroke-opacity=".82"/>
+            <path d="M8 23L17 28L13 18L24 25L21 14L30 27L35 16L33 31L44 21L40 33L49 28M11 32L23 28L20 35L33 29L31 37L42 30" stroke="#92ad97" stroke-width=".65" stroke-opacity=".66"/>
+            <path d="M3 31C9 39 15 20 18 24S10 33 21 32C30 31 25 17 30 19S26 36 38 30C49 25 45 34 52 29M17 19C10 10 25 8 26 17M33 17C36 10 46 16 45 22M18 36C23 43 32 34 36 37" stroke="#a6bca8" stroke-width=".65" stroke-opacity=".64"/>
+            <path d="M6 25C0 24 5 18 2 17M13 35C9 41 6 37 5 42M22 13C18 8 24 10 26 6M36 15C40 10 40 14 44 10M48 24C53 20 50 28 55 26M43 34C49 39 52 34 54 37M24 37C20 42 27 40 29 44M35 35C37 40 41 36 42 40" stroke="#a4bea8" stroke-width=".5" stroke-opacity=".48"/>
+            <path d="M9 20L6 18M18 12L16 9M31 14L33 11M47 30L53 32M17 37L13 40" stroke="#5d8069" stroke-width=".7" stroke-opacity=".65"/>
+          </g>
+          <g class="yarn-motes" fill="#c6d9c5">
+            <circle cx="5" cy="14" r=".55"/><circle cx="49" cy="16" r=".6"/><circle cx="53" cy="35" r=".65"/>
+            <circle cx="19" cy="42" r=".45"/><circle cx="39" cy="42" r=".5"/><circle cx="1" cy="31" r=".4"/>
+          </g>
+        </svg>
+      </button>
+
+  <p id="selectedStreetName" class="selected-street-name" aria-live="polite" aria-hidden="false"></p>
+  <a class="map-attribution" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+
+  <!-- 畫面中央水墨黑暈與直排詩句（詩句浮現後，點擊任何地方都可以關閉） -->
+  <section
+    id="centralInkStage"
+    onclick="closePoetryCard(event)"
+    role="dialog" aria-modal="true" aria-label="街道詩句" aria-hidden="true" tabindex="-1"
+    class="fixed inset-0 z-40 flex items-center justify-center opacity-0 pointer-events-none"
+  >
+    <!-- 中央柔和擴散的墨黑暈影 -->
+    <div class="ink-vignette-backdrop absolute inset-0 w-full h-full pointer-events-none"></div>
+
+    <!-- 中央直排詩句（不阻擋點擊，讓點擊畫面任何地方皆可關閉） -->
+    <div id="poemComposition" class="relative z-10 flex flex-col items-center justify-center px-6 py-8 max-w-[92vw] pointer-events-none">
+      <div class="flex flex-row-reverse items-center justify-center gap-7 sm:gap-12">
+        <!-- 右側：街道編號與路名直排小印記 -->
+        <div class="vertical-ink-meta flex flex-col items-center gap-3 border-l border-parchment/20 pl-4 py-2 select-none">
+          <span id="cardStreetCode" class="font-mono text-xs tracking-[0.2em] text-celadon-glow/90" style="writing-mode: horizontal-tb;">008</span>
+          <h2 id="cardStreetName" class="text-lg sm:text-xl font-normal tracking-[0.38em] text-parchment/90">許昌街</h2>
+          <span id="cardDistrict" class="text-[11px] tracking-[0.28em] text-parchment/45 mt-1">中正區</span>
+        </div>
+
+        <!-- 中央核心：白色直排詩句 -->
+        <div
+          id="poemTextContent"
+          class="vertical-ink-poem text-lg sm:text-2xl font-light whitespace-pre-line max-h-[66vh]"
+        >
+          我能為你做出最了不起的事
+          就是偽造以假亂真的月光
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="rubbingStage" class="rubbing-stage" role="dialog" aria-modal="true" aria-labelledby="rubbingTitle" aria-hidden="true" hidden>
+    <div class="rub-heading">
+      <h2 id="rubbingTitle">擦出毛邊</h2>
+      <p>七十五首詩，隨機相遇</p>
+    </div>
+    <button type="button" class="rub-close" aria-label="關閉擦出毛邊，回到地圖" title="回到地圖">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M5 5L15 15M15 5L5 15" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="rubbing-paper">
+      <canvas class="rub-coating" aria-label="在綠色形狀上來回摩擦，擦出詩句"></canvas>
+      <canvas class="rub-fibers" aria-hidden="true"></canvas>
+      <div class="rub-hand-hint" aria-hidden="true">
+        <svg viewBox="0 0 64 76" fill="none">
+          <path d="M25 65C17 58 13 50 10 44C8 39 11 35 15 37L23 43V17C23 9 32 9 32 17V34C33 28 41 28 41 35C44 30 50 32 50 39C54 36 59 40 57 47L54 61C53 67 48 70 42 70H32" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11 20H3M3 20L7 16M3 20L7 24M43 20H55M55 20L51 16M55 20L51 24" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+        </svg>
+      </div>
+    </div>
+    <div class="rub-footer">
+      <p class="rub-instruction">用手指或滑鼠，來回摩擦</p>
+      <div class="rub-progress" role="progressbar" aria-label="摩擦進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+      <span class="rub-progress-number">0%</span>
+    </div>
+    <button type="button" class="rub-skip">直接閱讀</button>
+  </section>
+
+  <section id="introStage" class="title-intro" aria-hidden="true" hidden>
+    <div class="ink-vignette-backdrop absolute inset-0 pointer-events-none"></div>
+    <h1 class="intro-book-title"><span>你記得</span><span>地圖上的一切都要變淡的</span></h1>
+  </section>
+
+  <!-- 點擊右上角書籍欄位彈出的視窗（僅包含兩個分頁：75 首詩 ＆ 書籍介紹） -->
+  <div
+    id="bookModal"
+    onclick="if(event.target.id === 'bookModal') closeBookModal()"
+    class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 transition-opacity duration-500 opacity-0 pointer-events-none"
+  >
+    <div class="weathered-card max-w-3xl w-full max-h-[88vh] rounded-sm overflow-hidden flex flex-col border border-parchment/25 relative">
+      <div class="h-0.5 w-full bg-gradient-to-r from-transparent via-celadon/60 to-transparent"></div>
+
+      <!-- 頂部兩個分頁切換列 -->
+      <div class="px-5 sm:px-6 pt-4 pb-3 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-6 text-xs sm:text-sm tracking-[0.22em]">
+          <button
+            onclick="switchBookModalTab('poems')"
+            id="tabBtnPoems"
+            class="pb-1.5 border-b-2 border-celadon text-parchment-light font-medium transition flex items-center gap-2"
+          >
+            <span>75 首詩</span>
+            <span id="visitedProgressText" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-celadon-glow">0 / 75</span>
+          </button>
+          <button
+            onclick="switchBookModalTab('intro')"
+            id="tabBtnIntro"
+            class="pb-1.5 border-b-2 border-transparent text-parchment/50 hover:text-parchment transition"
+          >
+            書籍介紹
+          </button>
+        </div>
+        <button onclick="closeBookModal()" class="p-1.5 rounded text-parchment/60 hover:text-white transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- 分頁一：原本的 75 首詩（各區標籤同時呈現免滑動；已在地圖點擊過的亮起可點，未點擊過的灰暗鎖定） -->
+      <div id="modalTabPoems" class="flex-1 overflow-hidden flex flex-col">
+        <div class="p-4 border-b border-white/10 bg-night-950/60 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] tracking-widest text-parchment/60">
+            <span>在地圖上走過的街道將會點亮並開放點擊閱讀；尚未走過的街道呈灰暗狀態。</span>
+            <div class="relative w-full sm:w-56 shrink-0">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-parchment/40 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="streetSearchInput"
+                type="text"
+                oninput="renderStreetDirectory()"
+                placeholder="搜尋編號或路名..."
+                class="w-full pl-8 pr-2.5 py-1 rounded-sm bg-night-900 border border-white/15 text-xs tracking-wider text-parchment placeholder-parchment/35 focus:outline-none focus:border-celadon"
+              />
+            </div>
+          </div>
+
+          <!-- 各行政區標籤同時呈現（flex-wrap 換行展示，不用左右滑動） -->
+          <div id="districtFilterBar" class="flex flex-wrap items-center gap-1.5 text-[11px] tracking-widest pt-0.5">
+            <button onclick="setDirectoryFilter('ALL')" data-filter="ALL" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-celadon text-night-950 font-medium transition">全部 (75)</button>
+            <button onclick="setDirectoryFilter('中正區')" data-filter="中正區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">中正區</button>
+            <button onclick="setDirectoryFilter('大安區')" data-filter="大安區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">大安區</button>
+            <button onclick="setDirectoryFilter('中山區')" data-filter="中山區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">中山區</button>
+            <button onclick="setDirectoryFilter('大同區')" data-filter="大同區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">大同區</button>
+            <button onclick="setDirectoryFilter('萬華區')" data-filter="萬華區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">萬華區</button>
+            <button onclick="setDirectoryFilter('信義區')" data-filter="信義區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">信義區</button>
+            <button onclick="setDirectoryFilter('松山區')" data-filter="松山區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">松山區</button>
+            <button onclick="setDirectoryFilter('南港區')" data-filter="南港區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">南港區</button>
+            <button onclick="setDirectoryFilter('內湖區')" data-filter="內湖區" class="dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition">內湖區</button>
+          </div>
+        </div>
+
+        <!-- 75 條路清單 -->
+        <div id="streetListContainer" class="flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 p-3"></div>
+      </div>
+
+      <!-- 分頁二：書籍介紹（使用指定文案） -->
+      <div id="modalTabIntro" class="hidden flex-1 p-6 sm:p-8 overflow-y-auto">
+        <div class="flex flex-col sm:flex-row gap-7 items-center sm:items-start">
+          <!-- 書封縮圖與購書按鈕 -->
+          <div class="flex flex-col items-center gap-3 shrink-0">
+            <div class="w-40 h-[215px] pointer-events-none">
+              <img src="assets/book-cover.png" width="1526" height="2048" alt="《你記得地圖上的一切都要變淡的》立體書封" class="book-cover-image" draggable="false" decoding="async">
+            </div>
+
+            <div class="flex items-center gap-2 w-full justify-center pt-1">
+              <a
+                href="https://www.books.com.tw/products/0011016224?sloc=main"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 text-center py-1.5 px-3 rounded-sm bg-white/10 hover:bg-celadon hover:text-night-950 text-xs tracking-widest text-parchment transition"
+              >博客來</a>
+              <a
+                href="https://www.eslite.com/product/10012012142682849353004"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 text-center py-1.5 px-3 rounded-sm bg-white/10 hover:bg-celadon hover:text-night-950 text-xs tracking-widest text-parchment transition"
+              >誠品</a>
+            </div>
+          </div>
+
+          <!-- 書籍介紹文字內容 -->
+          <div class="space-y-5 flex-1 text-sm sm:text-[15px] tracking-[0.16em] leading-[2.1] text-parchment/90">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-sm bg-night-950/70 border-l-2 border-celadon/60 text-xs sm:text-[13.5px] leading-[2.15] text-parchment-light">
+              <div>
+                那裡的一切都要變淡的<br>
+                比如屋頂，比如門鎖<br>
+                你記得地圖上爬滿夜的眼睛<br>
+                沒有一個看見我們淋雨跑過短巷<br>
+                牽走倉皇的火
+              </div>
+              <div>
+                奔忙的字句依序躺平<br>
+                愛與恨如常晚歸<br>
+                你在城市耳邊低語<br>
+                別擔心，記憶們都在這裡<br>
+                今天不會過去了
+              </div>
+            </div>
+
+            <p>
+              陳育律第三本詩集《你記得地圖上的一切都要變淡的》，以臺北市的街道巷弄為經，雨水月色為緯，編織出七十五首漸次斑駁的記憶。
+            </p>
+
+            <p>
+              詩人曾試圖從繁華路口拼湊某個熟悉的足音，卻終究得背棄這座城市的邏輯，在喧囂中笑出無人理解的聲音；清晨墜落在草原上的星辰，輕輕攤開人們的夢境，使得輕易落空的祕密在灰燼裡層層盛開。我們是否超過了還可以重來的年紀？
+            </p>
+
+            <p>
+              將落地的花瓣拾起，這座城裡的花朵都開成了你的模樣。而身無分文的你我，是否能在有生之年，抵達深睡多年的那片原鄉？
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside id="threadsBrowserHint" class="threads-browser-hint" aria-label="使用外部瀏覽器閱讀" hidden>
+    <p class="threads-hint-title">換個瀏覽器，繼續讀詩</p>
+    <p id="threadsBrowserDescription" class="threads-hint-description"></p>
+    <div class="threads-hint-actions">
+      <button id="threadsOpenBrowser" type="button">以外部瀏覽器開啟</button>
+      <button id="threadsCopyLink" type="button">複製網址</button>
+    </div>
+    <p id="threadsBrowserGuide" class="threads-hint-guide" hidden>若沒有開啟，請從 Threads 的選單選擇「在瀏覽器中開啟」，或複製網址後貼到手機瀏覽器。</p>
+    <p id="threadsBrowserStatus" class="threads-hint-status" role="status" aria-live="polite"></p>
+    <div id="threadsManualCopy" class="threads-manual-copy" hidden>
+      <label for="threadsPageUrl">請長按或選取下方網址，手動複製：</label>
+      <input id="threadsPageUrl" type="url" readonly aria-label="網站網址" autocomplete="off" spellcheck="false">
+    </div>
+    <button id="threadsDismissHint" class="threads-hint-dismiss" type="button">繼續在這裡讀詩</button>
+  </aside>
+
+  <script src="assets/browser-handoff.js?v=16"></script>
+  <script src="assets/street-geometries.js"></script>
+  <script src="assets/rubbing.js"></script>
+  <script>
+    /*************************************************************************
+     * 1. COMPLETE 75 STREETS DATASET WITH EXCERPTS & FULL GEOMETRIES
+     *************************************************************************/
+    const DEFAULT_STREETS = [
+      { id: "001", name: "林森北路", district: "中山區", excerpt: "今天不會過去了\n乾脆把骯髒的自己\n抹在臉上" },
+      { id: "002", name: "太原路", district: "大同區", excerpt: "光是開口說一個字\n日子就已經老了" },
+      { id: "003", name: "菸廠路", district: "信義區", excerpt: "重複那些無意義的掙扎\n是無意義的生活中\n最接近美的舉動" },
+      { id: "004", name: "慶城街", district: "松山區", excerpt: "最後一刻都讓我陪著你\n享受成為灰燼的歡愉" },
+      { id: "005", name: "重慶南路", district: "中正區", excerpt: "見面就掉眼淚\n卻堅持說那不過是雨水" },
+      { id: "006", name: "德惠街", district: "中山區", excerpt: "越是華美的名字越容易老去\n越暗的門窗越多心緒" },
+      { id: "007", name: "南海路", district: "中正區", excerpt: "越遲的斑駁越能描述你\n越明亮的前夜越該節約呼吸" },
+      { id: "008", name: "許昌街", district: "中正區", excerpt: "我能為你做出最了不起的事\n就是偽造以假亂真的月光" },
+      { id: "009", name: "市民大道", district: "大安區", excerpt: "你的記憶有多長\n容不容得下我的細小步伐" },
+      { id: "010", name: "溫州街", district: "大安區", excerpt: "我喜歡這一刻的緩慢\n更喜歡你數算時間的表情" },
+      { id: "011", name: "敦化南路", district: "大安區", excerpt: "我站在斑馬線面前\n找不到一句合適的開場白" },
+      { id: "012", name: "長安東路", district: "中山區", excerpt: "你說胡鬧的機會不多\n再等下去就要老了" },
+      { id: "013", name: "辛亥路", district: "大安區", excerpt: "發現我們多麽地不像對方\n除了在日子面前\n都一樣貧窮得可恥" },
+      { id: "014", name: "金山北路", district: "中正區", excerpt: "比如更加荒唐的雨\n比如經年收藏的夏夜餘味" },
+      { id: "015", name: "基隆路", district: "信義區", excerpt: "全力呼吸然後\n吐出亮片般的灰燼" },
+      { id: "016", name: "東新街", district: "南港區", excerpt: "我懷疑那麼多過程總是\n被你我浪費在等待" },
+      { id: "017", name: "西寧南路", district: "萬華區", excerpt: "脱不下禮服的人始終微笑\n說你其實很好\n值得我用一輩子煎熬" },
+      { id: "018", name: "忠孝東路", district: "大安區", excerpt: "揚帆出發是你\n不可能失誤的靈光" },
+      { id: "019", name: "新生南路", district: "大安區", excerpt: "多麽像是那些廉價夜宴裡\n出盡老千贏來的賭注" },
+      { id: "020", name: "渭水路", district: "中山區", excerpt: "護送宿醉的螞蟻\n連夜站滿缺少筆畫的地方" },
+      { id: "021", name: "安東街", district: "大安區", excerpt: "比死再過去一點\n比小小的死靠近一點" },
+      { id: "022", name: "松勤路", district: "信義區", excerpt: "與你站在路的兩頭\n互相喊著不存在的詞彙" },
+      { id: "023", name: "南京西路", district: "大同區", excerpt: "流過你的河道，流過\n你和你纖巧的呼吸" },
+      { id: "024", name: "常德街", district: "中正區", excerpt: "我想要的末日\n都那麼誠懇友善地\n如約前來" },
+      { id: "025", name: "長春路", district: "中山區", excerpt: "躁動的雨也說那不過是\n事實降臨前的演習" },
+      { id: "026", name: "建國北路", district: "中山區", excerpt: "發燙的日光燈底下\n逐漸成為你熱愛的模型展品" },
+      { id: "027", name: "康定路", district: "萬華區", excerpt: "當你睜開眼睛看見青草\n我盡量不喊你的名字" },
+      { id: "028", name: "內江街", district: "萬華區", excerpt: "接住時間的眼淚，接住我\n就快要落入水面的詩" },
+      { id: "029", name: "泰安街", district: "中正區", excerpt: "你是美好，而我並不知道\n美好的相反是什麼意思" },
+      { id: "030", name: "民生東路", district: "松山區", excerpt: "這座城市最初就是你\n堅持完成的遊戲" },
+      { id: "031", name: "松隆路", district: "信義區", excerpt: "你睡得最沒有明天的時候\n我總是聽見火車出發" },
+      { id: "032", name: "文昌街", district: "大安區", excerpt: "越空越漲潮的花盆\n越寫越燙的壞詩" },
+      { id: "033", name: "連雲街", district: "中正區", excerpt: "我們連荒唐都那麼不同\n因而註定過度相似" },
+      { id: "034", name: "長安西路", district: "大同區", excerpt: "掌紋更加深邃是你\n習慣獨白也是你" },
+      { id: "035", name: "忠孝西路", district: "中正區", excerpt: "你成為地圖街景\n沒有盡頭的雨成為你" },
+      { id: "036", name: "紹興北街", district: "中正區", excerpt: "躺在騎樓裡的雨\n忘記成為今天的雨" },
+      { id: "037", name: "大安路", district: "大安區", excerpt: "最近的話題是否依舊是\n天空又少了幾座島" },
+      { id: "038", name: "懷寧街", district: "中正區", excerpt: "昨天離棄你的太陽\n今天追逐著你的太陽\n都還是同一顆" },
+      { id: "039", name: "仁愛路", district: "大安區", excerpt: "早晨醒來總是感覺自己\n再一次遺忘人生" },
+      { id: "040", name: "松仁路", district: "信義區", excerpt: "終點通常不可能是\n過於整潔的地方" },
+      { id: "041", name: "錦西街", district: "大同區", excerpt: "你在一切的盡頭等我嗎，即使我\n以為一切最多就是此時此地" },
+      { id: "042", name: "環河北路", district: "大同區", excerpt: "時間就會從你的眼睛\n漫出來，漲滿我不能越過的河" },
+      { id: "043", name: "塔城街", district: "大同區", excerpt: "一個宇宙在胸口規律運動\n一個宇宙慢慢長大" },
+      { id: "044", name: "吉林路", district: "中山區", excerpt: "有一些話題聽起來厲害但是\n距離喜歡還差那麼一點" },
+      { id: "045", name: "中南街", district: "南港區", excerpt: "或許只是時間丟失了自己\n羞於讓敞開的門窗看見" },
+      { id: "046", name: "寶清街", district: "松山區", excerpt: "你的數字大概已經乾了\n唸出來有一種害羞的感覺" },
+      { id: "047", name: "經貿二路", district: "南港區", excerpt: "這當然是錯覺但我建議你\n不要把時間浪費在懷疑" },
+      { id: "048", name: "南港路", district: "南港區", excerpt: "讓你用小小的池困住自己\n哪裡也走不了就住下去" },
+      { id: "049", name: "三民路", district: "松山區", excerpt: "只有目次，只有窗\n只有越不過去的堤防" },
+      { id: "050", name: "堤頂大道", district: "內湖區", excerpt: "你一離開\n世界就成了火海" },
+      { id: "051", name: "明水路", district: "中山區", excerpt: "你最多是水做的人\n不是水" },
+      { id: "052", name: "寧波西街", district: "中正區", excerpt: "眾人關心的結局\n還是那一個說出來都嫌膩的字" },
+      { id: "053", name: "永綏街", district: "中正區", excerpt: "我那麼容易醉糖\n又嗜睡咖啡因" },
+      { id: "054", name: "酉陽街", district: "中正區", excerpt: "轉過了這個彎\n我們就分開" },
+      { id: "055", name: "秀山街", district: "中正區", excerpt: "你一思考\n就會生出謊" },
+      { id: "056", name: "青年路", district: "萬華區", excerpt: "比如我年輕了你\n你年輕過一座涼亭" },
+      { id: "057", name: "健康路", district: "松山區", excerpt: "我的一個噴嚏\n吵醒所有深睡的決定" },
+      { id: "058", name: "松江路", district: "中山區", excerpt: "游過你的掌紋\n沿著深色記號上岸" },
+      { id: "059", name: "民族東路", district: "中山區", excerpt: "世界需要你等他一下，等他\n慢慢慢慢長大" },
+      { id: "060", name: "南寧路", district: "萬華區", excerpt: "有規律地活過來\n再有規律地死" },
+      { id: "061", name: "徐州路", district: "中正區", excerpt: "在停滯的時間裡住久了\n沒有養不大的病" },
+      { id: "062", name: "承德路", district: "大同區", excerpt: "通常都是我先到\n但是這一次我不會\n捧著水杯等你" },
+      { id: "063", name: "中山北路", district: "中山區", excerpt: "不再寬敞的選擇會是你\n此生最堅定的選擇嗎" },
+      { id: "064", name: "和平東路", district: "大安區", excerpt: "最意外的是你仍然以為\n至少一個你在意的人\n願意在意你在意的事情" },
+      { id: "065", name: "舟山路", district: "大安區", excerpt: "被你的所有不同意\n同一時間無條件同意" },
+      { id: "066", name: "羅斯福路", district: "中正區", excerpt: "那年的鬼很快就要\n捲土重來了喔" },
+      { id: "067", name: "思源街", district: "中正區", excerpt: "好到超過一定的程度\n不容易彼此形容" },
+      { id: "068", name: "光復南路", district: "大安區", excerpt: "關閉回覆的視窗\n是對選擇做出選擇" },
+      { id: "069", name: "錦州街", district: "中山區", excerpt: "無人願意相信的灰\n是最沒有異議的妥協" },
+      { id: "070", name: "泉州街", district: "中正區", excerpt: "你大概看到了半熟的果實\n不太可能更飽滿了\n但你沒說" },
+      { id: "071", name: "館前路", district: "中正區", excerpt: "錯過了今天還有下一個\n錯過了這個饞就不會再來" },
+      { id: "072", name: "南昌路", district: "中正區", excerpt: "就剩最後一個了但是\n當然有，因為你來所以\n都一定會有" },
+      { id: "073", name: "鎮江街", district: "中正區", excerpt: "除了那些你沒有的\n將來也不可能擁有的" },
+      { id: "074", name: "桂林路", district: "萬華區", excerpt: "這裡有一缸黑\n原本也曾經是灰" },
+      { id: "075", name: "復興北路", district: "松山區", excerpt: "乾淨、直接的鬼\n沒有一絲多餘的筆觸" }
+    ];
+
+    const TAIPEI_BASE_ROADS = [
+      [[121.462, 25.118], [121.485, 25.118], [121.502, 25.115]],
+      [[121.519, 25.072], [121.515, 25.092], [121.502, 25.115], [121.495, 25.132]],
+      [[121.495, 25.132], [121.482, 25.138]],
+      [[121.524, 25.071], [121.526, 25.092], [121.529, 25.112]],
+      [[121.520, 25.118], [121.532, 25.118], [121.542, 25.118]],
+      [[121.548, 25.062], [121.568, 25.066], [121.592, 25.069]],
+      [[121.558, 25.082], [121.575, 25.082], [121.592, 25.080]],
+      [[121.536, 25.011], [121.539, 24.998], [121.541, 24.988]],
+      [[121.541, 24.999], [121.556, 24.999], [121.568, 24.995]],
+      [[121.541, 24.988], [121.555, 24.988], [121.570, 24.989]],
+      [[121.510, 25.063], [121.533, 25.063], [121.555, 25.063]],
+      [[121.522, 25.052], [121.544, 25.052], [121.568, 25.051]],
+      [[121.518, 25.034], [121.543, 25.033], [121.568, 25.033]]
+    ];
+
+    const TAIPEI_RIVERS = [
+      [[121.540, 24.982], [121.531, 25.004], [121.519, 25.016], [121.508, 25.021], [121.495, 25.028], [121.492, 25.038], [121.501, 25.049], [121.505, 25.063], [121.502, 25.082], [121.488, 25.105]],
+      [[121.628, 25.056], [121.605, 25.059], [121.582, 25.054], [121.568, 25.051], [121.562, 25.066], [121.552, 25.075], [121.536, 25.074], [121.522, 25.078], [121.510, 25.088]],
+      [[121.602, 25.001], [121.585, 24.996], [121.572, 24.985], [121.555, 24.982], [121.540, 24.988]]
+    ];
+
+    const TAIPEI_DISTRICTS = [
+      { name: "北投區", center: [121.515, 25.148], polygon: [[121.462, 25.115], [121.482, 25.105], [121.512, 25.095], [121.525, 25.115], [121.545, 25.145], [121.568, 25.185], [121.512, 25.195], [121.462, 25.115]] },
+      { name: "士林區", center: [121.552, 25.118], polygon: [[121.482, 25.105], [121.502, 25.082], [121.522, 25.078], [121.552, 25.080], [121.585, 25.098], [121.608, 25.138], [121.568, 25.185], [121.525, 25.115], [121.482, 25.105]] },
+      { name: "內湖區", center: [121.588, 25.082], polygon: [[121.552, 25.075], [121.568, 25.051], [121.605, 25.059], [121.622, 25.068], [121.618, 25.098], [121.585, 25.098], [121.552, 25.075]] },
+      { name: "中山區", center: [121.538, 25.066], polygon: [[121.518, 25.045], [121.544, 25.045], [121.548, 25.068], [121.552, 25.075], [121.522, 25.078], [121.519, 25.068], [121.518, 25.045]] },
+      { name: "大同區", center: [121.513, 25.063], polygon: [[121.501, 25.049], [121.520, 25.048], [121.519, 25.068], [121.522, 25.078], [121.502, 25.082], [121.501, 25.049]] },
+      { name: "松山區", center: [121.558, 25.056], polygon: [[121.544, 25.045], [121.568, 25.045], [121.568, 25.051], [121.548, 25.068], [121.544, 25.045]] },
+      { name: "南港區", center: [121.608, 25.042], polygon: [[121.582, 25.054], [121.585, 25.025], [121.615, 25.018], [121.632, 25.038], [121.605, 25.059], [121.582, 25.054]] },
+      { name: "信義區", center: [121.572, 25.032], polygon: [[121.555, 25.045], [121.582, 25.054], [121.585, 25.025], [121.554, 25.022], [121.555, 25.045]] },
+      { name: "大安區", center: [121.543, 25.028], polygon: [[121.522, 25.043], [121.555, 25.045], [121.554, 25.022], [121.540, 25.010], [121.522, 25.027], [121.522, 25.043]] },
+      { name: "中正區", center: [121.518, 25.034], polygon: [[121.508, 25.047], [121.529, 25.045], [121.522, 25.027], [121.531, 25.012], [121.508, 25.025], [121.508, 25.047]] },
+      { name: "萬華區", center: [121.500, 25.032], polygon: [[121.501, 25.049], [121.508, 25.047], [121.508, 25.025], [121.495, 25.020], [121.501, 25.049]] },
+      { name: "文山區", center: [121.568, 24.992], polygon: [[121.531, 25.012], [121.540, 25.010], [121.565, 25.015], [121.585, 25.012], [121.608, 24.995], [121.555, 24.968], [121.531, 25.012]] }
+    ];
+
+    const STORAGE_KEY_VISITED = "taipei_75_streets_visited_v2";
+
+    let streetsData = DEFAULT_STREETS.map(street => ({ ...street, ...TAIPEI_STREET_GEOMETRIES[street.id] }));
+    let visitedSet = new Set();
+    let currentStreetIndex = -1;
+    let selectedStreetAnchor = null;
+    let mapChromeHidden = false;
+    let hoveredStreetIndex = -1;
+    let is3DPitch = true;
+    let isAutoOrbiting = false;
+    let orbitAnimationId = null;
+    let directoryFilter = "ALL";
+    let map = null;
+    let markerElements = {};
+    let activeInkSpread = null;
+    let poetryRevealTimer = null;
+    let poetryClosingTimer = null;
+    let mapInputBlockedUntil = 0;
+    let rubbingMode = null;
+
+    function streetPaths(street) {
+      return street.paths || (street.path ? [street.path] : []);
+    }
+
+    function isMapInputBlocked() {
+      const stage = document.getElementById("centralInkStage");
+      const book = document.getElementById("bookModal");
+      return performance.now() < mapInputBlockedUntil
+        || stage.classList.contains("active") || stage.classList.contains("closing")
+        || (rubbingMode && rubbingMode.isOpen)
+        || !book.classList.contains("pointer-events-none");
+    }
+
+    function clearHoveredStreet() {
+      const street = streetsData[hoveredStreetIndex];
+      if (street && markerElements[street.id]) markerElements[street.id].classList.remove("hovered");
+      hoveredStreetIndex = -1;
+      if (map) map.container.style.cursor = "grab";
+    }
+
+    function loadSavedData() {
+      try {
+        const savedVisitedRaw = localStorage.getItem(STORAGE_KEY_VISITED);
+        if (savedVisitedRaw) {
+          visitedSet = new Set(JSON.parse(savedVisitedRaw));
+        }
+      } catch (e) {
+        visitedSet = new Set();
+      }
+      updateVisitedCounter();
+    }
+
+    function markStreetVisited(id) {
+      visitedSet.add(id);
+      try {
+        localStorage.setItem(STORAGE_KEY_VISITED, JSON.stringify(Array.from(visitedSet)));
+      } catch (e) {}
+      updateVisitedCounter();
+    }
+
+    function updateVisitedCounter() {
+      const badge = document.getElementById("visitedProgressText");
+      if (badge) badge.textContent = `${visitedSet.size} / 75`;
+    }
+
+    /*************************************************************************
+     * 3. 2D/3D TAIPEI MAP ENGINE WITH INK-BLEED EFFECT & CLIPPED ISLAND BOUNDARY
+     *************************************************************************/
+    class TaipeiPoeticMapEngine {
+      constructor(options) {
+        this.container = document.getElementById(options.container);
+        this.canvas = document.getElementById("mapCanvas");
+        this.ctx = this.canvas.getContext("2d");
+        this.overlayCanvas = document.getElementById("vectorOverlayCanvas");
+        this.overlayCtx = this.overlayCanvas.getContext("2d");
+        this.markersLayer = document.getElementById("markersLayer");
+
+        this.center = { lng: options.center[0], lat: options.center[1] };
+        this.zoom = options.zoom || 12.25;
+        this.pitch = options.pitch !== undefined ? options.pitch : 38;
+        this.bearing = options.bearing || -6;
+
+        this.minZoom = options.minZoom || 10.8;
+        this.maxZoom = options.maxZoom || 18.0;
+        this.maxPitch = options.maxPitch || 65;
+
+        this.tileCache = new Map();
+        this.markers = [];
+        this.animFrame = null;
+        this.tween = null;
+
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+        this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        this.setupResize();
+        this.setupInteractions();
+        this.startRenderLoop();
+      }
+
+      lngLatToWorld(lng, lat, zoom = this.zoom) {
+        const scale = 256 * Math.pow(2, zoom);
+        const x = ((lng + 180) / 360) * scale;
+        const sinLat = Math.sin((lat * Math.PI) / 180);
+        const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+        return { x, y };
+      }
+
+      worldToLngLat(wx, wy, zoom = this.zoom) {
+        const scale = 256 * Math.pow(2, zoom);
+        const lng = (wx / scale) * 360 - 180;
+        const n = Math.PI - (2 * Math.PI * wy) / scale;
+        const lat = (180 / Math.PI) * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+        return { lng, lat };
+      }
+
+      cameraMatrix(sourceZoom = this.zoom) {
+        // Tiles, road geometry and hit testing share this exact affine camera.
+        // Perspective on vectors alone made roads slide away from raster tiles.
+        const factor = Math.pow(2, this.zoom - sourceZoom);
+        const rad = (this.bearing * Math.PI) / 180;
+        const cosB = Math.cos(rad);
+        const sinB = Math.sin(rad);
+        const cosP = Math.cos(this.pitch * Math.PI / 180);
+        return { a: factor * cosB, b: factor * sinB * cosP, c: -factor * sinB, d: factor * cosB * cosP };
+      }
+
+      project(lng, lat) {
+        const center = this.lngLatToWorld(this.center.lng, this.center.lat);
+        const point = this.lngLatToWorld(lng, lat);
+        const dx = point.x - center.x, dy = point.y - center.y;
+        const m = this.cameraMatrix();
+        return {
+          x: this.width / 2 + m.a * dx + m.c * dy,
+          y: this.height / 2 + m.b * dx + m.d * dy,
+          scale: 1
+        };
+      }
+
+      screenDeltaToWorld(dx, dy) {
+        const m = this.cameraMatrix();
+        const determinant = m.a * m.d - m.b * m.c;
+        return { x: (m.d * dx - m.c * dy) / determinant, y: (m.a * dy - m.b * dx) / determinant };
+      }
+
+      panByScreenDelta(deltaX, deltaY) {
+        const delta = this.screenDeltaToWorld(-deltaX, -deltaY);
+        const cWorld = this.lngLatToWorld(this.center.lng, this.center.lat);
+        const nextCenter = this.worldToLngLat(cWorld.x + delta.x, cWorld.y + delta.y);
+
+        this.center.lng = Math.max(121.46, Math.min(121.65, nextCenter.lng));
+        this.center.lat = Math.max(24.96, Math.min(25.17, nextCenter.lat));
+      }
+
+      setupResize() {
+        const updateSize = () => {
+          this.width = this.container.clientWidth || window.innerWidth;
+          this.height = this.container.clientHeight || window.innerHeight;
+          this.canvas.width = this.width * this.dpr;
+          this.canvas.height = this.height * this.dpr;
+          this.overlayCanvas.width = this.width * this.dpr;
+          this.overlayCanvas.height = this.height * this.dpr;
+        };
+        updateSize();
+        window.addEventListener("resize", updateSize);
+      }
+
+      setupInteractions() {
+        let isDragging = false;
+        let isRotateMode = false;
+        let dragDistance = 0;
+        let lastX = 0;
+        let lastY = 0;
+        let lastTouchTime = 0;
+
+        this.container.addEventListener("contextmenu", e => e.preventDefault());
+
+        const updateHoveredStreet = (clientX, clientY, hitRadius = 24) => {
+          if (isMapInputBlocked()) return -1;
+          const rect = this.canvas.getBoundingClientRect();
+          const mx = clientX - rect.left;
+          const my = clientY - rect.top;
+          const hitIdx = this.findNearestStreetAtScreenPt(mx, my, hitRadius);
+          if (hitIdx !== hoveredStreetIndex) {
+            if (hoveredStreetIndex >= 0 && markerElements[streetsData[hoveredStreetIndex].id]) {
+              markerElements[streetsData[hoveredStreetIndex].id].classList.remove("hovered");
+            }
+            hoveredStreetIndex = hitIdx;
+            if (hoveredStreetIndex >= 0 && markerElements[streetsData[hoveredStreetIndex].id]) {
+              markerElements[streetsData[hoveredStreetIndex].id].classList.add("hovered");
+            }
+            this.container.style.cursor = hoveredStreetIndex >= 0 ? "pointer" : "grab";
+          }
+          return hitIdx;
+        };
+
+        this.container.addEventListener("mousedown", e => {
+          if (isMapInputBlocked()) { isDragging = false; return; }
+          if (performance.now() - lastTouchTime < 650) return;
+          if (isAutoOrbiting) toggleAutoOrbit();
+          this.tween = null;
+          isDragging = true;
+          dragDistance = 0;
+          isRotateMode = e.button === 2 || e.ctrlKey || e.shiftKey || e.metaKey;
+          lastX = e.clientX;
+          lastY = e.clientY;
+        });
+
+        window.addEventListener("mousemove", e => {
+          if (isMapInputBlocked()) { isDragging = false; return; }
+          if (performance.now() - lastTouchTime < 650) return;
+          if (!isDragging) {
+            if (!this.container.contains(e.target)) return;
+            updateHoveredStreet(e.clientX, e.clientY, 22);
+            return;
+          }
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          dragDistance += Math.hypot(dx, dy);
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          if (isRotateMode) {
+            this.bearing = (this.bearing + dx * 0.45) % 360;
+            this.pitch = Math.max(0, Math.min(this.maxPitch, this.pitch - dy * 0.35));
+            is3DPitch = this.pitch > 15;
+            const statusEl = document.getElementById("pitchStatusText");
+            if (statusEl) statusEl.textContent = is3DPitch ? `3D ${Math.round(this.pitch)}°` : "2D 俯瞰";
+          } else {
+            this.panByScreenDelta(dx, dy);
+          }
+        });
+
+        window.addEventListener("mouseup", e => {
+          if (isMapInputBlocked()) { isDragging = false; return; }
+          if (performance.now() - lastTouchTime < 650) return;
+          if (isDragging && dragDistance < 10 && e.button === 0) {
+            const rect = this.canvas.getBoundingClientRect();
+            const mx = e.clientX - rect.left;
+            const my = e.clientY - rect.top;
+            const hitIdx = updateHoveredStreet(e.clientX, e.clientY, 28);
+            if (hitIdx >= 0) {
+              const clickLngLat = this.screenToLngLat(mx, my);
+              clickLngLat.screenX = mx;
+              clickLngLat.screenY = my;
+              handleStreetTap(hitIdx, clickLngLat);
+            }
+          }
+          isDragging = false;
+        });
+
+        this.container.addEventListener("wheel", e => {
+          e.preventDefault();
+          if (isMapInputBlocked()) return;
+          if (isAutoOrbiting) toggleAutoOrbit();
+          this.tween = null;
+          const zoomDelta = -e.deltaY * 0.0016;
+          this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom + zoomDelta));
+        }, { passive: false });
+
+        let touchMode = null;
+        let touchMoveDistance = 0;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let prevTouchDist = 0;
+        let prevTouchAngle = 0;
+        let prevTouchMidY = 0;
+
+        this.container.addEventListener("touchstart", e => {
+          lastTouchTime = performance.now();
+          if (isMapInputBlocked()) { touchMode = null; return; }
+          if (isAutoOrbiting) toggleAutoOrbit();
+          this.tween = null;
+          if (e.touches.length === 1) {
+            touchMode = "pan";
+            touchMoveDistance = 0;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            lastX = touchStartX;
+            lastY = touchStartY;
+            updateHoveredStreet(touchStartX, touchStartY, 44);
+          } else if (e.touches.length >= 2) {
+            touchMode = "gesture";
+            const dx = e.touches[1].clientX - e.touches[0].clientX;
+            const dy = e.touches[1].clientY - e.touches[0].clientY;
+            prevTouchDist = Math.hypot(dx, dy);
+            prevTouchAngle = Math.atan2(dy, dx) * (180 / Math.PI);
+            prevTouchMidY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+          }
+        }, { passive: true });
+
+        this.container.addEventListener("touchmove", e => {
+          lastTouchTime = performance.now();
+          e.preventDefault();
+          if (isMapInputBlocked()) { touchMode = null; return; }
+          if (touchMode === "pan" && e.touches.length === 1) {
+            const cx = e.touches[0].clientX;
+            const cy = e.touches[0].clientY;
+            const dx = cx - lastX;
+            const dy = cy - lastY;
+            touchMoveDistance = Math.hypot(cx - touchStartX, cy - touchStartY);
+            lastX = cx;
+            lastY = cy;
+            // 手指移動超過 8px 才開始平移地圖，避免輕觸點擊時微小晃動導致無法觸發點擊
+            if (touchMoveDistance > 8) {
+              this.panByScreenDelta(dx, dy);
+            }
+            updateHoveredStreet(cx, cy, 42);
+          } else if (touchMode === "gesture" && e.touches.length >= 2) {
+            const dx = e.touches[1].clientX - e.touches[0].clientX;
+            const dy = e.touches[1].clientY - e.touches[0].clientY;
+            const dist = Math.hypot(dx, dy);
+            const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+            const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+
+            if (prevTouchDist > 20) {
+              const scaleRatio = dist / prevTouchDist;
+              this.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.zoom + Math.log2(scaleRatio)));
+            }
+            const deltaAngle = angle - prevTouchAngle;
+            if (Math.abs(deltaAngle) < 45) this.bearing = (this.bearing + deltaAngle) % 360;
+            const deltaMidY = midY - prevTouchMidY;
+            this.pitch = Math.max(0, Math.min(this.maxPitch, this.pitch - deltaMidY * 0.25));
+
+            prevTouchDist = dist;
+            prevTouchAngle = angle;
+            prevTouchMidY = midY;
+          }
+        }, { passive: false });
+
+        this.container.addEventListener("touchend", e => {
+          lastTouchTime = performance.now();
+          if (isMapInputBlocked()) { touchMode = null; return; }
+          if (touchMode === "pan" && touchMoveDistance < 22) {
+            const changed = e.changedTouches && e.changedTouches[0];
+            if (changed) {
+              const rect = this.canvas.getBoundingClientRect();
+              const mx = changed.clientX - rect.left;
+              const my = changed.clientY - rect.top;
+              const hitIdx = updateHoveredStreet(changed.clientX, changed.clientY, 46);
+              if (hitIdx >= 0) {
+                const clickLngLat = this.screenToLngLat(mx, my);
+              clickLngLat.screenX = mx;
+              clickLngLat.screenY = my;
+                handleStreetTap(hitIdx, clickLngLat);
+              }
+            }
+          }
+          touchMode = null;
+        });
+      }
+
+      screenToLngLat(sx, sy) {
+        const delta = this.screenDeltaToWorld(sx - this.width / 2, sy - this.height / 2);
+        const cWorld = this.lngLatToWorld(this.center.lng, this.center.lat);
+        return this.worldToLngLat(cWorld.x + delta.x, cWorld.y + delta.y);
+      }
+
+      distToSegment(px, py, x1, y1, x2, y2) {
+        const A = px - x1;
+        const B = py - y1;
+        const C = x2 - x1;
+        const D = y2 - y1;
+        const dot = A * C + B * D;
+        const lenSq = C * C + D * D;
+        let param = -1;
+        if (lenSq !== 0) param = dot / lenSq;
+        let xx, yy;
+        if (param < 0) { xx = x1; yy = y1; }
+        else if (param > 1) { xx = x2; yy = y2; }
+        else { xx = x1 + param * C; yy = y1 + param * D; }
+        return Math.hypot(px - xx, py - yy);
+      }
+
+      findNearestStreetAtScreenPt(mx, my, maxDist = 24) {
+        let bestIdx = -1;
+        let bestDist = maxDist;
+        for (let i = 0; i < streetsData.length; i++) {
+          const st = streetsData[i];
+          for (const path of streetPaths(st)) {
+            let prevPt = null;
+            for (const coord of path) {
+              const pt = this.project(coord[0], coord[1]);
+              if (prevPt) {
+                const d = this.distToSegment(mx, my, prevPt.x, prevPt.y, pt.x, pt.y);
+                if (d < bestDist) { bestDist = d; bestIdx = i; }
+              }
+              prevPt = pt;
+            }
+          }
+        }
+        return bestIdx;
+      }
+
+      getZoom() { return this.zoom; }
+      getBearing() { return this.bearing; }
+      getPitch() { return this.pitch; }
+      rotateTo(bearing) { this.bearing = bearing % 360; }
+
+      easeTo(opts) {
+        this.animateCamera({
+          center: opts.center ? { lng: opts.center[0], lat: opts.center[1] } : { ...this.center },
+          zoom: opts.zoom !== undefined ? opts.zoom : this.zoom,
+          pitch: opts.pitch !== undefined ? opts.pitch : this.pitch,
+          bearing: opts.bearing !== undefined ? opts.bearing : this.bearing,
+          duration: opts.duration || 700
+        });
+      }
+
+      flyTo(opts) {
+        this.animateCamera({
+          center: opts.center ? { lng: opts.center[0], lat: opts.center[1] } : { ...this.center },
+          zoom: opts.zoom !== undefined ? opts.zoom : this.zoom,
+          pitch: opts.pitch !== undefined ? opts.pitch : this.pitch,
+          bearing: opts.bearing !== undefined ? opts.bearing : this.bearing,
+          duration: opts.duration || 1350
+        });
+      }
+
+      animateCamera(target) {
+        target = { ...target, zoom: Math.max(this.minZoom, Math.min(this.maxZoom, target.zoom)), pitch: Math.max(0, Math.min(this.maxPitch, target.pitch)) };
+        const start = { lng: this.center.lng, lat: this.center.lat, zoom: this.zoom, pitch: this.pitch, bearing: this.bearing };
+        let diffBearing = ((target.bearing - start.bearing + 540) % 360) - 180;
+        this.tween = { start, target: { ...target, bearing: start.bearing + diffBearing }, startTime: performance.now(), duration: target.duration };
+      }
+
+      addMarker(element, lng, lat) {
+        this.markersLayer.appendChild(element);
+        this.markers.push({ element, lng, lat });
+      }
+
+      getTileImage(z, x, y) {
+        const maxTile = Math.pow(2, z);
+        if (y < 0 || y >= maxTile) return null;
+        const wrappedX = ((x % maxTile) + maxTile) % maxTile;
+        const key = `osm/${z}/${wrappedX}/${y}`;
+        if (this.tileCache.has(key)) return this.tileCache.get(key);
+
+        const img = new Image();
+        img.loaded = false;
+        img.onload = () => { img.loaded = true; };
+        // Use the same underlying map data as the interactive street geometry.
+        // Browser caching and Referer defaults are retained.
+        img.src = `https://tile.openstreetmap.org/${z}/${wrappedX}/${y}.png`;
+        this.tileCache.set(key, img);
+        return img;
+      }
+
+      startRenderLoop() {
+        const render = (now) => {
+          if (this.tween) {
+            const elapsed = now - this.tween.startTime;
+            const t = Math.min(1, elapsed / this.tween.duration);
+            const ease = 1 - Math.pow(1 - t, 3);
+            this.center.lng = this.tween.start.lng + (this.tween.target.center.lng - this.tween.start.lng) * ease;
+            this.center.lat = this.tween.start.lat + (this.tween.target.center.lat - this.tween.start.lat) * ease;
+            this.zoom = this.tween.start.zoom + (this.tween.target.zoom - this.tween.start.zoom) * ease;
+            this.pitch = this.tween.start.pitch + (this.tween.target.pitch - this.tween.start.pitch) * ease;
+            this.bearing = this.tween.start.bearing + (this.tween.target.bearing - this.tween.start.bearing) * ease;
+            if (t >= 1) this.tween = null;
+          }
+          this.drawMapScene();
+          this.updateMarkerPositions();
+          updateRoadRainPosition();
+          this.animFrame = requestAnimationFrame(render);
+        };
+        this.animFrame = requestAnimationFrame(render);
+      }
+
+      drawMapScene() {
+        const ctx = this.ctx;
+        const octx = this.overlayCtx;
+        const w = this.width;
+        const h = this.height;
+        const now = performance.now();
+
+        ctx.save();
+        ctx.scale(this.dpr, this.dpr);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.fillStyle = "rgba(192, 190, 184, 0.78)";
+        ctx.fillRect(0, 0, w, h);
+
+        const tileZ = Math.max(10, Math.min(18, Math.floor(this.zoom)));
+        const camera = this.cameraMatrix(tileZ);
+        ctx.save();
+        ctx.transform(camera.a, camera.b, camera.c, camera.d, w / 2, h / 2);
+
+        const cWorldTile = this.lngLatToWorld(this.center.lng, this.center.lat, tileZ);
+        const corners = [[0, 0], [w, 0], [w, h], [0, h]].map(([x, y]) => {
+          const coord = this.screenToLngLat(x, y);
+          return this.lngLatToWorld(coord.lng, coord.lat, tileZ);
+        });
+        const minX = Math.floor(Math.min(...corners.map(p => p.x)) / 256);
+        const maxX = Math.floor(Math.max(...corners.map(p => p.x)) / 256);
+        const minY = Math.floor(Math.min(...corners.map(p => p.y)) / 256);
+        const maxY = Math.floor(Math.max(...corners.map(p => p.y)) / 256);
+
+        for (let ty = minY; ty <= maxY; ty++) {
+          for (let tx = minX; tx <= maxX; tx++) {
+            const drawX = tx * 256 - cWorldTile.x;
+            const drawY = ty * 256 - cWorldTile.y;
+            const screenCorners = [[drawX, drawY], [drawX + 256, drawY], [drawX + 256, drawY + 256], [drawX, drawY + 256]]
+              .map(([x, y]) => ({ x: w / 2 + camera.a * x + camera.c * y, y: h / 2 + camera.b * x + camera.d * y }));
+            if (Math.max(...screenCorners.map(p => p.x)) < 0 || Math.min(...screenCorners.map(p => p.x)) > w
+              || Math.max(...screenCorners.map(p => p.y)) < 0 || Math.min(...screenCorners.map(p => p.y)) > h) continue;
+            const tileImg = this.getTileImage(tileZ, tx, ty);
+            if (tileImg && tileImg.loaded) {
+              ctx.drawImage(tileImg, drawX, drawY, 256, 256);
+            }
+          }
+        }
+        ctx.restore();
+        ctx.restore();
+
+        // ====================================================================
+        // OVERLAY CANVAS: INK-BLEED EFFECT (墨水暈開的感覺) & DISTRICTS
+        // ====================================================================
+        octx.save();
+        octx.scale(this.dpr, this.dpr);
+        octx.clearRect(0, 0, w, h);
+
+        // 1. Rivers
+        octx.save();
+        octx.lineCap = "round";
+        octx.lineJoin = "round";
+        TAIPEI_RIVERS.forEach(riverPath => {
+          octx.beginPath();
+          riverPath.forEach((coord, idx) => {
+            const pt = this.project(coord[0], coord[1]);
+            if (idx === 0) octx.moveTo(pt.x, pt.y);
+            else octx.lineTo(pt.x, pt.y);
+          });
+          octx.strokeStyle = "rgba(70, 98, 120, 0.22)";
+          octx.lineWidth = 2.5;
+          octx.stroke();
+        });
+        octx.restore();
+
+        // 2. District Boundaries & Watermarks
+        octx.save();
+        octx.lineCap = "round";
+        octx.lineJoin = "round";
+        TAIPEI_DISTRICTS.forEach(dist => {
+          octx.beginPath();
+          dist.polygon.forEach((coord, idx) => {
+            const pt = this.project(coord[0], coord[1]);
+            if (idx === 0) octx.moveTo(pt.x, pt.y);
+            else octx.lineTo(pt.x, pt.y);
+          });
+          octx.closePath();
+
+          octx.setLineDash([3, 5]);
+          octx.strokeStyle = "rgba(45, 48, 52, 0.35)";
+          octx.lineWidth = 0.9;
+          octx.stroke();
+          octx.setLineDash([]);
+
+          const centerPt = this.project(dist.center[0], dist.center[1]);
+          if (centerPt.x > -50 && centerPt.x < w + 50 && centerPt.y > -50 && centerPt.y < h + 50) {
+            const fontSize = Math.max(11, Math.min(16, (this.zoom - 9.5) * 3.4 * centerPt.scale));
+            octx.font = `500 ${fontSize.toFixed(1)}px "Noto Serif TC", serif`;
+            octx.fillStyle = "rgba(42, 45, 48, 0.34)";
+            octx.textAlign = "center";
+            octx.textBaseline = "middle";
+            octx.fillText(dist.name, centerPt.x, centerPt.y);
+          }
+        });
+        octx.restore();
+
+        // 3. 75 STREETS: FOUNTAIN PEN DRAWING -> INK DROP BLEED -> POEM (鋼筆細線畫出街道 -> 墨汁滴落紙面暈開)
+        const zoomWidthFactor = Math.max(0.85, Math.min(1.45, Math.pow(1.14, this.zoom - 12.2)));
+
+        streetsData.forEach((st, idx) => {
+          const isCurrent = idx === currentStreetIndex;
+          const isHovered = idx === hoveredStreetIndex;
+
+          if (!isCurrent && !isHovered) return;
+
+          const spreading = isCurrent && activeInkSpread && activeInkSpread.streetIdx === idx;
+          const dropPathIndex = spreading ? roadThreadAttachment(st, { lng: activeInkSpread.originLng, lat: activeInkSpread.originLat }).pathIndex : -1;
+          for (const [pathIndex, path] of streetPaths(st).entries()) {
+            // 高密度取樣點，用於鋼筆流暢書寫軌跡
+            const densePts = [];
+            for (let i = 0; i < path.length - 1; i++) {
+              const p0 = this.project(path[i][0], path[i][1]);
+              const p1 = this.project(path[i + 1][0], path[i + 1][1]);
+              const stepsPerSeg = spreading ? Math.max(1, Math.min(18, Math.ceil(Math.hypot(p1.x - p0.x, p1.y - p0.y) / 6))) : 1;
+              for (let s = 0; s < stepsPerSeg; s++) {
+                const t = s / stepsPerSeg;
+                densePts.push({
+                  x: p0.x + (p1.x - p0.x) * t,
+                  y: p0.y + (p1.y - p0.y) * t
+                });
+              }
+            }
+            const lastCoord = path[path.length - 1];
+            densePts.push(this.project(lastCoord[0], lastCoord[1]));
+
+            octx.save();
+            octx.lineCap = "round";
+            octx.lineJoin = "round";
+
+            if (spreading) {
+              const elapsed = now - activeInkSpread.startTime;
+              // 第一階段 (0 ~ 680ms)：鋼筆尖細膩畫出整條街道
+              const penDuration = 680;
+              // 第二階段 (520 ~ 1380ms)：墨汁滴落紙面、向外有機暈開並銜接中央詩句
+              const dropStart = 520;
+              const dropDuration = 860;
+
+              const penProgress = Math.min(1, elapsed / penDuration);
+              const penEase = 1 - Math.pow(1 - penProgress, 2.4);
+
+              const originPt = this.project(activeInkSpread.originLng, activeInkSpread.originLat);
+
+              // 找出街道上離點擊處最近的起筆點，或從起點順著畫到終點
+              let closestIdx = 0;
+              let minDist = Infinity;
+              for (let i = 0; i < densePts.length; i++) {
+                const d = Math.hypot(densePts[i].x - originPt.x, densePts[i].y - originPt.y);
+                if (d < minDist) {
+                  minDist = d;
+                  closestIdx = i;
+                }
+              }
+
+              const maxSpan = Math.max(closestIdx, densePts.length - 1 - closestIdx, 1);
+              const currentSpan = Math.ceil(maxSpan * penEase);
+              const startI = Math.max(0, closestIdx - currentSpan);
+              const endI = Math.min(densePts.length - 1, closestIdx + currentSpan);
+
+              // (A) 鋼筆墨水外層極細微滲透邊緣（不粗重，僅像鋼筆水在舊紙上的毛細微滲）
+              octx.beginPath();
+              for (let i = startI; i <= endI; i++) {
+                if (i === startI) octx.moveTo(densePts[i].x, densePts[i].y);
+                else octx.lineTo(densePts[i].x, densePts[i].y);
+              }
+              octx.shadowColor = "rgba(10, 12, 14, 0.45)";
+              octx.shadowBlur = 2.5;
+              octx.strokeStyle = "rgba(28, 30, 33, 0.38)";
+              octx.lineWidth = 2.4 * zoomWidthFactor;
+              octx.stroke();
+
+              // (B) 鋼筆核心細線（Fountain Pen Nib Line：纖細、銳利、具書寫筆壓感）
+              octx.shadowBlur = 0;
+              octx.strokeStyle = "rgba(8, 9, 11, 0.95)";
+              octx.lineWidth = 1.25 * zoomWidthFactor;
+              octx.stroke();
+
+              // 鋼筆行進中的筆尖微光與墨珠（僅在繪製過程中閃現）
+              if (penProgress < 1) {
+                const nibPts = [densePts[startI], densePts[endI]];
+                nibPts.forEach(pt => {
+                  if (!pt) return;
+                  octx.fillStyle = "rgba(16, 18, 22, 0.95)";
+                  octx.beginPath();
+                  octx.arc(pt.x, pt.y, 2.1 * zoomWidthFactor, 0, Math.PI * 2);
+                  octx.fill();
+                });
+              }
+
+              // (C) 第二階段：墨汁滴落紙面暈開動畫（Ink Drop Falling & Bleeding into Paper）
+              if (elapsed > dropStart && pathIndex === dropPathIndex) {
+                const dropProgress = Math.min(1, (elapsed - dropStart) / dropDuration);
+                const dropEase = 1 - Math.pow(1 - dropProgress, 3);
+                const dropCenter = densePts[closestIdx];
+
+                // 主墨滴在街道觸點落下並暈開的多層次不規則水墨圈
+                const maxBleedRadius = 26 + 95 * dropEase;
+                const bleedGrad = octx.createRadialGradient(
+                  dropCenter.x, dropCenter.y, 1,
+                  dropCenter.x, dropCenter.y, maxBleedRadius
+                );
+                bleedGrad.addColorStop(0, `rgba(6, 7, 9, ${(0.92 * (1 - dropProgress * 0.25)).toFixed(3)})`);
+                bleedGrad.addColorStop(0.38, `rgba(12, 14, 17, ${(0.72 * (1 - dropProgress * 0.2)).toFixed(3)})`);
+                bleedGrad.addColorStop(0.72, `rgba(18, 21, 25, ${(0.35 * (1 - dropProgress * 0.3)).toFixed(3)})`);
+                bleedGrad.addColorStop(1, "rgba(18, 21, 25, 0)");
+
+                octx.fillStyle = bleedGrad;
+                octx.beginPath();
+                // 使用多邊形正弦擾動模擬紙張纖維上的不規則水墨暈開邊緣
+                const petals = 28;
+                for (let a = 0; a <= petals; a++) {
+                  const theta = (a / petals) * Math.PI * 2;
+                  const wave = 1 + 0.14 * Math.sin(theta * 5 + idx) + 0.08 * Math.cos(theta * 9 - dropEase * 2);
+                  const r = maxBleedRadius * wave;
+                  const px = dropCenter.x + Math.cos(theta) * r;
+                  const py = dropCenter.y + Math.sin(theta) * r * 0.88;
+                  if (a === 0) octx.moveTo(px, py);
+                  else octx.lineTo(px, py);
+                }
+                octx.closePath();
+                octx.fill();
+
+                // 墨滴落紙瞬間濺出的 4~6 顆微小墨點（隨紙面纖維微暈）
+                for (let b = 0; b < 6; b++) {
+                  const angle = ((idx * 47 + b * 63) % 360) * (Math.PI / 180);
+                  const dist = (10 + (b % 3) * 14) * (0.4 + 0.6 * dropEase);
+                  const bx = dropCenter.x + Math.cos(angle) * dist;
+                  const by = dropCenter.y + Math.sin(angle) * dist * 0.85;
+                  const br = (1.2 + (b % 3) * 1.1) * Math.min(1, dropEase * 1.8);
+                  octx.fillStyle = `rgba(8, 10, 12, ${(0.65 * (1 - dropProgress * 0.35)).toFixed(3)})`;
+                  octx.beginPath();
+                  octx.arc(bx, by, br, 0, Math.PI * 2);
+                  octx.fill();
+                }
+              }
+            } else if (isCurrent || isHovered) {
+              // 游標或手指滑過街道時：極纖細的鋼筆淡墨預覽線（不粗重）
+              octx.beginPath();
+              densePts.forEach((p, i) => {
+                if (i === 0) octx.moveTo(p.x, p.y);
+                else octx.lineTo(p.x, p.y);
+              });
+              octx.shadowColor = "rgba(12, 14, 16, 0.45)";
+              octx.shadowBlur = 3;
+              octx.strokeStyle = "rgba(14, 16, 19, 0.85)";
+              octx.lineWidth = (isCurrent ? 1.8 : 1.45) * zoomWidthFactor;
+              octx.stroke();
+            }
+
+            octx.restore();
+          }
+        });
+
+        octx.restore();
+      }
+
+      updateMarkerPositions() {
+        const w = this.width;
+        const h = this.height;
+        for (let i = 0; i < this.markers.length; i++) {
+          const m = this.markers[i];
+          const isCurrent = i === currentStreetIndex;
+          const isHovered = i === hoveredStreetIndex;
+
+          if (!isCurrent && !isHovered) {
+            m.element.style.display = "none";
+            continue;
+          }
+
+          const pt = this.project(m.lng, m.lat);
+          const isVisible = pt.x >= -100 && pt.x <= w + 100 && pt.y >= -80 && pt.y <= h + 80;
+          if (!isVisible) {
+            m.element.style.display = "none";
+            continue;
+          }
+
+          m.element.style.display = "flex";
+          const depthScale = Math.max(0.78, Math.min(1.15, pt.scale));
+          m.element.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -100%) scale(${depthScale.toFixed(3)})`;
+        }
+      }
+    }
+
+    function initMap() {
+      map = new TaipeiPoeticMapEngine({
+        container: "map",
+        center: [121.542, 25.058],
+        zoom: 12.25,
+        pitch: 38,
+        bearing: -6,
+        maxPitch: 65,
+        minZoom: 10.8,
+        maxZoom: 18.0
+      });
+
+    }
+
+    /*************************************************************************
+     * 4. CENTRAL INK VIGNETTE & VERTICAL POETRY STAGE
+     *************************************************************************/
+    function setPoemContent(street) {
+      document.getElementById("cardStreetCode").textContent = street.id;
+      document.getElementById("cardDistrict").textContent = street.district;
+      document.getElementById("cardStreetName").textContent = street.name;
+      document.getElementById("poemTextContent").textContent = street.excerpt;
+    }
+
+    function setMapChromeHidden(hidden) {
+      mapChromeHidden = hidden;
+      document.body.classList[hidden ? "add" : "remove"]("reading-poem");
+      const dock = document.querySelector(".map-dock");
+      if (dock) dock.inert = hidden;
+      document.getElementById("roadRainButton").inert = hidden;
+      document.getElementById("selectedStreetName").setAttribute("aria-hidden", hidden ? "true" : "false");
+      updateRoadRainPosition();
+    }
+
+    function roadThreadAttachment(street, anchor) {
+      const target = map.project(anchor.lng, anchor.lat);
+      let nearest = null;
+      let distanceSquared = Infinity;
+      // Attach to the same projected segments used by the map, even if the tap
+      // landed beside the road. Reprojecting keeps the strand joined while orbiting.
+      for (const [pathIndex, path] of streetPaths(street).entries()) {
+        for (let i = 0; i < path.length - 1; i++) {
+          const a = map.project(path[i][0], path[i][1]);
+          const b = map.project(path[i + 1][0], path[i + 1][1]);
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const lengthSquared = dx * dx + dy * dy;
+          if (!Number.isFinite(lengthSquared) || lengthSquared === 0) continue;
+          const t = Math.max(0, Math.min(1, ((target.x - a.x) * dx + (target.y - a.y) * dy) / lengthSquared));
+          const x = a.x + dx * t, y = a.y + dy * t;
+          const distance = (target.x - x) ** 2 + (target.y - y) ** 2;
+          if (distance < distanceSquared) {
+            const length = Math.sqrt(lengthSquared);
+            nearest = { x, y, tx: dx / length, ty: dy / length, pathIndex };
+            distanceSquared = distance;
+          }
+        }
+      }
+      return nearest || { x: target.x, y: target.y, tx: 1, ty: 0 };
+    }
+
+    function roadRainLayout(point, width, height) {
+      const iconWidth = 72, iconHeight = 76;
+      const side = point.x + 28 + iconWidth <= width - 12 ? 1 : -1;
+      const left = Math.round(Math.max(12, Math.min(width - iconWidth - 12,
+        side === 1 ? point.x + 28 : point.x - iconWidth - 28)));
+      const top = Math.round(Math.max(64, Math.min(height - iconHeight - 18, point.y - 44)));
+      // The 56px SVG is centered in the 72px button. Its tail starts at (8, 34),
+      // or (48, 34) when mirrored, so there is no gap between thread and yarn.
+      const end = { x: left + (side === 1 ? 16 : 56), y: top + 34 };
+      const direction = point.tx * (end.x - point.x) + point.ty * (end.y - point.y) >= 0 ? 1 : -1;
+      const handle = Math.min(28, Math.max(12, Math.hypot(end.x - point.x, end.y - point.y) * .32));
+      const n = value => Math.round(value * 100) / 100;
+      const d = `M${n(point.x)} ${n(point.y)}C${n(point.x + point.tx * handle * direction)} ${n(point.y + point.ty * handle * direction)} ${end.x - side * 14} ${end.y - 18} ${end.x} ${end.y}`;
+      return { left, top, side, end, d };
+    }
+
+    function updateRoadRainPosition() {
+      const rain = document.getElementById("roadRainButton");
+      const thread = document.getElementById("roadRainThread");
+      const street = streetsData[currentStreetIndex];
+      let visible = !!street && !!map && !mapChromeHidden;
+      if (visible) {
+        const anchor = selectedStreetAnchor || { lng: street.lng, lat: street.lat };
+        const point = roadThreadAttachment(street, anchor);
+        const width = map.width || window.innerWidth;
+        const height = map.height || window.innerHeight;
+        visible = Number.isFinite(point.x) && Number.isFinite(point.y)
+          && point.x >= 0 && point.x <= width && point.y >= 0 && point.y <= height;
+        if (visible) {
+          const layout = roadRainLayout(point, width, height);
+          const x = `${layout.left}px`, y = `${layout.top}px`;
+          if (rain.style.left !== x) rain.style.left = x;
+          if (rain.style.top !== y) rain.style.top = y;
+          const side = layout.side === 1 ? "right" : "left";
+          if (rain.dataset.side !== side) rain.dataset.side = side;
+          const set = (el, key, value) => {
+            const text = String(value);
+            if (el.getAttribute(key) !== text) el.setAttribute(key, text);
+          };
+          set(thread, "viewBox", `0 0 ${width} ${height}`);
+          set(document.getElementById("roadThreadLine"), "d", layout.d);
+          set(document.getElementById("roadThreadHalo"), "d", layout.d);
+          for (const id of ["roadThreadGradient", "roadThreadGlowGradient"]) {
+            const gradient = document.getElementById(id);
+            set(gradient, "x1", point.x);
+            set(gradient, "y1", point.y);
+            set(gradient, "x2", layout.end.x);
+            set(gradient, "y2", layout.end.y);
+          }
+        }
+      }
+      rain.hidden = !visible;
+      thread.toggleAttribute("hidden", !visible);
+      rain.classList[visible ? "add" : "remove"]("is-visible");
+      thread.classList[visible ? "add" : "remove"]("is-visible");
+      rain.setAttribute("aria-hidden", visible ? "false" : "true");
+    }
+
+    function updateSelectedStreetUI() {
+      const street = streetsData[currentStreetIndex];
+      const name = document.getElementById("selectedStreetName");
+      const rain = document.getElementById("roadRainButton");
+      name.textContent = street ? street.name : "";
+      name.classList[street ? "add" : "remove"]("is-visible");
+      rain.disabled = !street;
+      rain.setAttribute("aria-disabled", street ? "false" : "true");
+      rain.setAttribute("aria-label", street ? `${street.name}：路上落雨，閱讀詩句` : "路上落雨：先選取一條街道");
+      rain.title = street ? `閱讀${street.name}的詩句` : "先選取一條街道";
+      updateRoadRainPosition();
+    }
+
+    function openSelectedStreetPoem(event = null) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      if (currentStreetIndex < 0 || isMapInputBlocked()) return;
+      selectStreetByIndex(currentStreetIndex, false, null, true);
+    }
+
+    function mapAnchorForTap(origin) {
+      if (!origin || !map || !Number.isFinite(origin.screenX) || !Number.isFinite(origin.screenY)) return origin;
+      return map.screenToLngLat(origin.screenX, origin.screenY);
+    }
+
+    function activateStreet(idx, anchor = null) {
+      dismissTitleIntro(true);
+      const changed = idx !== currentStreetIndex;
+      const previous = streetsData[currentStreetIndex];
+      if (previous && markerElements[previous.id]) markerElements[previous.id].classList.remove("active");
+      clearHoveredStreet();
+      currentStreetIndex = idx;
+      const street = streetsData[idx];
+      anchor = mapAnchorForTap(anchor);
+      if (anchor && Number.isFinite(anchor.lng) && Number.isFinite(anchor.lat)) selectedStreetAnchor = { lng: anchor.lng, lat: anchor.lat };
+      else if (changed || !selectedStreetAnchor) selectedStreetAnchor = { lng: street.lng, lat: street.lat };
+      markStreetVisited(street.id);
+      if (markerElements[street.id]) markerElements[street.id].classList.add("active", "visited");
+      setPoemContent(street);
+      updateSelectedStreetUI();
+      renderStreetDirectory();
+      return street;
+    }
+
+    function focusStreet(idx) {
+      if (!map) return;
+      if (isAutoOrbiting) toggleAutoOrbit();
+      const street = streetsData[idx];
+      map.flyTo({
+        center: [street.lng, street.lat],
+        zoom: Math.max(map.getZoom(), 14.2),
+        pitch: is3DPitch ? 46 : 0,
+        bearing: ((idx * 19) % 40) - 20,
+        duration: 1250
+      });
+    }
+
+    function handleStreetTap(idx, clickOrigin) {
+      // A road first becomes selected; another tap on that road opens its poem.
+      selectStreetByIndex(idx, false, clickOrigin, idx === currentStreetIndex);
+    }
+
+    function selectStreetByIndex(idx, shouldFly = true, clickOrigin = null, revealPoem = true) {
+      if (idx < 0 || idx >= streetsData.length) return;
+      const street = activateStreet(idx, clickOrigin);
+      const stage = document.getElementById("centralInkStage");
+      clearTimeout(poetryClosingTimer);
+      stage.classList.remove("active", "closing", "rubbing-underlay");
+      stage.style.removeProperty("--rub-reveal");
+      stage.setAttribute("aria-hidden", "true");
+      setMapChromeHidden(false);
+      document.getElementById("markersLayer").classList.remove("poetry-visible");
+      if (poetryRevealTimer) { clearTimeout(poetryRevealTimer); poetryRevealTimer = null; }
+      if (!revealPoem) {
+        activeInkSpread = null;
+        if (shouldFly) focusStreet(idx);
+        return;
+      }
+
+      dismissTitleIntro(true);
+      activeInkSpread = {
+        streetIdx: idx,
+        originLng: clickOrigin ? clickOrigin.lng : street.lng,
+        originLat: clickOrigin ? clickOrigin.lat : street.lat,
+        startTime: performance.now(),
+        duration: 1400
+      };
+      poetryRevealTimer = setTimeout(() => {
+        poetryRevealTimer = null;
+        openPoetryCard();
+      }, 620);
+      if (shouldFly) focusStreet(idx);
+    }
+
+    function openPoetryCard() {
+      setMapChromeHidden(true);
+      const stage = document.getElementById("centralInkStage");
+      clearHoveredStreet();
+      stage.classList.remove("rubbing-underlay");
+      stage.style.removeProperty("--rub-reveal");
+      stage.classList.add("active");
+      stage.setAttribute("aria-hidden", "false");
+      document.getElementById("markersLayer").classList.add("poetry-visible");
+      stage.focus({ preventScroll: true });
+    }
+
+    function closePoetryCard(event = null) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      if (poetryRevealTimer) { clearTimeout(poetryRevealTimer); poetryRevealTimer = null; }
+      const stage = document.getElementById("centralInkStage");
+      const returnToRubbing = !!(rubbingMode && rubbingMode.isOpen);
+      const wasOpen = stage.classList.contains("active") || returnToRubbing;
+      stage.classList.remove("active");
+      if (stage.classList.contains("rubbing-underlay")) stage.style.setProperty("--rub-reveal", "0");
+      stage.setAttribute("aria-hidden", "true");
+      if (wasOpen) {
+        // Consume the whole closing gesture, including touch compatibility clicks.
+        mapInputBlockedUntil = performance.now() + 850;
+        stage.classList.add("closing");
+        clearTimeout(poetryClosingTimer);
+        poetryClosingTimer = setTimeout(() => {
+          stage.classList.remove("closing", "rubbing-underlay");
+          stage.style.removeProperty("--rub-reveal");
+          setMapChromeHidden(false);
+          const rain = document.getElementById("roadRainButton");
+          const focus = returnToRubbing || rain.hidden ? document.getElementById("rubbingModeButton") : rain;
+          focus.focus({ preventScroll: true });
+        }, 800);
+      } else setMapChromeHidden(false);
+      if (rubbingMode && rubbingMode.isOpen) rubbingMode.close();
+      clearHoveredStreet();
+      document.getElementById("markersLayer").classList.remove("poetry-visible");
+      // Keep the selected street and camera; dismissing never selects a new road.
+      activeInkSpread = null;
+    }
+
+    function startRubbingMode(event = null) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      if (!rubbingMode || rubbingMode.isOpen) return;
+      setMapChromeHidden(true);
+      document.getElementById("rubbingModeButton").classList.remove("awaiting-first-use");
+      try { localStorage.setItem("taipei_75_rubbing_used_v1", "1"); } catch (e) {}
+      if (isAutoOrbiting) toggleAutoOrbit();
+      if (poetryRevealTimer) { clearTimeout(poetryRevealTimer); poetryRevealTimer = null; }
+      clearTimeout(poetryClosingTimer);
+      const stage = document.getElementById("centralInkStage");
+      dismissTitleIntro(true);
+      stage.classList.remove("closing");
+      stage.classList.add("active", "rubbing-underlay");
+      stage.style.setProperty("--rub-reveal", "0");
+      stage.setAttribute("aria-hidden", "false");
+      clearHoveredStreet();
+      document.getElementById("markersLayer").classList.add("poetry-visible");
+      const idx = Math.floor(Math.random() * streetsData.length);
+      setPoemContent(streetsData[idx]);
+      rubbingMode.open(streetsData[idx], idx);
+    }
+
+    function initPoetryInteractions() {
+      rubbingMode = new PoetryRubbingSurface(document.getElementById("rubbingStage"), {
+        onProgress: progress => document.getElementById("centralInkStage").style.setProperty("--rub-reveal", String(Math.pow(progress, .6))),
+        onReveal: idx => {
+          const street = streetsData[idx];
+          activateStreet(idx, { lng: street.lng, lat: street.lat });
+          activeInkSpread = null;
+          document.getElementById("markersLayer").classList.add("poetry-visible");
+          focusStreet(idx);
+          openPoetryCard();
+          rubbingMode.handoffToPoem();
+        },
+        onDismiss: event => closePoetryCard(event)
+      });
+      const entry = document.getElementById("rubbingModeButton");
+      let rubbingUsed = false;
+      try { rubbingUsed = localStorage.getItem("taipei_75_rubbing_used_v1") === "1"; } catch (e) {}
+      if (!rubbingUsed) entry.classList.add("awaiting-first-use");
+      updateSelectedStreetUI();
+      const stage = document.getElementById("centralInkStage");
+      for (const type of ["mousedown", "mouseup", "touchstart", "touchmove", "touchend"]) {
+        stage.addEventListener(type, event => event.stopPropagation());
+      }
+      document.addEventListener("keydown", event => {
+        if (event.key === "Escape" && (stage.classList.contains("active") || rubbingMode.isOpen)) closePoetryCard(event);
+      });
+    }
+
+    let introEndTimer = null;
+    let introHideTimer = null;
+    let introStartFrame = null;
+
+    function onIntroInteraction() { dismissTitleIntro(); }
+
+    function dismissTitleIntro(immediate = false) {
+      const stage = document.getElementById("introStage");
+      clearTimeout(introEndTimer);
+      clearTimeout(introHideTimer);
+      if (introStartFrame) cancelAnimationFrame(introStartFrame);
+      introStartFrame = null;
+      document.removeEventListener("pointerdown", onIntroInteraction, true);
+      document.removeEventListener("keydown", onIntroInteraction, true);
+      if (stage.hidden) return;
+      stage.classList.remove("active");
+      if (immediate) stage.hidden = true;
+      else introHideTimer = setTimeout(() => { stage.hidden = true; }, 1150);
+    }
+
+    function startTitleIntro() {
+      // The Threads hint appears first; continuing here releases the title.
+      if (document.getElementById("threadsBrowserHint")?.hidden === false) return;
+      if (currentStreetIndex >= 0 || isMapInputBlocked()) return;
+      dismissTitleIntro(true);
+      const stage = document.getElementById("introStage");
+      stage.hidden = false;
+      // Establish the transparent layout before the first entrance frame.
+      stage.getBoundingClientRect();
+      introStartFrame = requestAnimationFrame(() => {
+        introStartFrame = null;
+        if (stage.hidden || currentStreetIndex >= 0 || isMapInputBlocked()) {
+          dismissTitleIntro(true);
+          return;
+        }
+        stage.classList.add("active");
+        introEndTimer = setTimeout(() => dismissTitleIntro(), 3800);
+      });
+      document.addEventListener("pointerdown", onIntroInteraction, { capture: true });
+      document.addEventListener("keydown", onIntroInteraction, { capture: true });
+    }
+
+    function setDirectoryFilter(filter) {
+      directoryFilter = filter;
+      document.querySelectorAll(".dir-filter-btn").forEach(btn => {
+        btn.className = btn.dataset.filter === filter
+          ? "dir-filter-btn px-2.5 py-1 rounded-sm bg-celadon text-night-950 font-medium transition"
+          : "dir-filter-btn px-2.5 py-1 rounded-sm bg-night-800 text-parchment/75 hover:text-white transition";
+      });
+      renderStreetDirectory();
+    }
+
+    function renderStreetDirectory() {
+      const container = document.getElementById("streetListContainer");
+      if (!container) return;
+      const query = (document.getElementById("streetSearchInput")?.value || "").trim().toLowerCase();
+
+      const filtered = streetsData.map((st, idx) => ({ ...st, idx })).filter(st => {
+        const matchesQuery = !query || st.id.includes(query) || st.name.toLowerCase().includes(query) || st.district.toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+        if (directoryFilter === "ALL") return true;
+        return st.district === directoryFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="col-span-full p-8 text-center text-xs tracking-widest text-parchment/40">沒有找到符合條件的街道</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(st => {
+        const isVisited = visitedSet.has(st.id);
+        if (isVisited) {
+          return `
+            <button
+              onclick="closeBookModal(); selectStreetByIndex(${st.idx}, true);"
+              class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 rounded-sm bg-white/10 hover:bg-celadon/25 border border-celadon/40 transition group cursor-pointer"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-mono text-xs text-celadon-glow font-medium">${st.id}</span>
+                <span class="text-sm tracking-[0.18em] truncate text-parchment-light group-hover:text-white">${st.name}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10.5px] tracking-widest text-parchment/65">${st.district}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-celadon-glow shadow-[0_0_8px_#a3c9b8]"></span>
+              </div>
+            </button>
+          `;
+        } else {
+          return `
+            <div
+              title="尚未在地圖上探索此街道"
+              class="w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 rounded-sm bg-night-900/40 border border-white/5 opacity-40 cursor-not-allowed select-none"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-mono text-xs text-parchment/40">${st.id}</span>
+                <span class="text-sm tracking-[0.18em] truncate text-parchment/45">${st.name}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10.5px] tracking-widest text-parchment/30">${st.district}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-white/15"></span>
+              </div>
+            </div>
+          `;
+        }
+      }).join("");
+    }
+
+    function openBookModal(tab = "poems") {
+      const modal = document.getElementById("bookModal");
+      modal.classList.remove("opacity-0", "pointer-events-none");
+      renderStreetDirectory();
+      switchBookModalTab(tab);
+    }
+
+    function closeBookModal() {
+      const modal = document.getElementById("bookModal");
+      modal.classList.add("opacity-0", "pointer-events-none");
+    }
+
+    function switchBookModalTab(tab) {
+      const tabPoems = document.getElementById("modalTabPoems");
+      const tabIntro = document.getElementById("modalTabIntro");
+      const btnPoems = document.getElementById("tabBtnPoems");
+      const btnIntro = document.getElementById("tabBtnIntro");
+
+      if (tab === "poems") {
+        tabPoems.classList.remove("hidden");
+        tabIntro.classList.add("hidden");
+        btnPoems.className = "pb-1.5 border-b-2 border-celadon text-parchment-light font-medium transition flex items-center gap-2";
+        btnIntro.className = "pb-1.5 border-b-2 border-transparent text-parchment/50 hover:text-parchment transition";
+      } else {
+        tabPoems.classList.add("hidden");
+        tabIntro.classList.remove("hidden");
+        btnIntro.className = "pb-1.5 border-b-2 border-celadon text-parchment-light font-medium transition";
+        btnPoems.className = "pb-1.5 border-b-2 border-transparent text-parchment/50 hover:text-parchment transition flex items-center gap-2";
+      }
+    }
+
+    /*************************************************************************
+     * 5. CAMERA & ALWAYS-VISIBLE TOP CONTROLS
+     *************************************************************************/
+    function toggle3DPitch() {
+      is3DPitch = !is3DPitch;
+      const targetPitch = is3DPitch ? 52 : 0;
+      document.getElementById("pitchStatusText").textContent = is3DPitch ? "3D 52°" : "2D 俯瞰";
+      if (map) map.easeTo({ pitch: targetPitch, duration: 900 });
+    }
+    function rotateMapBy(deg) { if (map) map.easeTo({ bearing: map.getBearing() + deg, duration: 600 }); }
+    function zoomMapBy(delta) { if (map) map.easeTo({ zoom: map.getZoom() + delta, duration: 450 }); }
+    function resetTaipeiOverview() {
+      if (!map) return;
+      if (isAutoOrbiting) toggleAutoOrbit();
+      closePoetryCard();
+      const previous = streetsData[currentStreetIndex];
+      if (previous && markerElements[previous.id]) markerElements[previous.id].classList.remove("active");
+      currentStreetIndex = -1;
+      selectedStreetAnchor = null;
+      updateSelectedStreetUI();
+      map.flyTo({ center: [121.542, 25.058], zoom: 12.25, pitch: is3DPitch ? 36 : 0, bearing: -6, duration: 1500 });
+    }
+    function toggleAutoOrbit() {
+      isAutoOrbiting = !isAutoOrbiting;
+      const btn = document.getElementById("btnOrbit");
+      if (isAutoOrbiting) {
+        btn.classList.add("bg-white/20", "text-white");
+        function orbitStep() {
+          if (!isAutoOrbiting || !map) return;
+          map.rotateTo((map.getBearing() + 0.12) % 360, { duration: 0 });
+          orbitAnimationId = requestAnimationFrame(orbitStep);
+        }
+        orbitStep();
+      } else {
+        btn.classList.remove("bg-white/20", "text-white");
+        if (orbitAnimationId) cancelAnimationFrame(orbitAnimationId);
+      }
+    }
+
+    let isRaining = true;
+    function initRainCanvas() {
+      const canvas = document.getElementById("rainCanvas");
+      const ctx = canvas.getContext("2d");
+      function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+      resize();
+      window.addEventListener("resize", resize);
+
+      const rainDrops = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        length: 12 + Math.random() * 18, speed: 2.2 + Math.random() * 2.5, opacity: 0.05 + Math.random() * 0.09
+      }));
+      const waterRipples = Array.from({ length: 12 }, () => ({
+        x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+        r: Math.random() * 40, maxR: 35 + Math.random() * 50, speed: 0.16 + Math.random() * 0.2, opacity: 0.09 + Math.random() * 0.09
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (isRaining) {
+          for (let rp of waterRipples) {
+            const progress = rp.r / rp.maxR;
+            const alpha = (1 - progress) * rp.opacity;
+            ctx.beginPath();
+            ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.6, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(185, 190, 192, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+            rp.r += rp.speed;
+            if (rp.r >= rp.maxR) { rp.r = 1; rp.x = Math.random() * canvas.width; rp.y = Math.random() * canvas.height; }
+          }
+          ctx.strokeStyle = "rgba(210, 215, 220, 0.85)";
+          ctx.lineWidth = 0.7;
+          for (let d of rainDrops) {
+            ctx.globalAlpha = d.opacity;
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(d.x - 1.5, d.y + d.length);
+            ctx.stroke();
+            d.y += d.speed; d.x -= 0.25;
+            if (d.y > canvas.height) { d.y = -20; d.x = Math.random() * canvas.width; }
+          }
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      lucide.createIcons();
+      initPoetryInteractions();
+      loadSavedData();
+      initMap();
+      initRainCanvas();
+      renderStreetDirectory();
+      startTitleIntro();
+    });
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) startTitleIntro();
+    });
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6da0d6a0d8ba1b9',t:'MTc5Nzg4OTMwMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6da0d6a0d8ba1b9',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
